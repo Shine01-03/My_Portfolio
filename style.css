@@ -1624,3 +1624,173 @@ body.dark .certifications {
         bottom: 16px;
     }
 }
+
+/* ===== CRÉATION DE CONTENU ===== */
+.content-creation {
+    padding: 7rem 0;
+    background: var(--offwhite);
+}
+
+body.dark .content-creation {
+    background: var(--purple-deep);
+}
+
+.cm-intro {
+    max-width: 800px;
+    margin: 0 auto 4rem;
+    text-align: center;
+}
+
+.cm-badge-row {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.8rem;
+}
+
+.cm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--white);
+    padding: 0.6rem 1.4rem;
+    border-radius: 60px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    border: 1px solid var(--gray);
+    box-shadow: var(--shadow-sm);
+}
+
+.cm-badge i {
+    color: var(--purple-primary);
+    font-size: 1rem;
+}
+
+.cm-text {
+    color: var(--text-soft);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+}
+
+.cm-tiktok-links {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.tiktok-account-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    background: var(--purple-dark);
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border-radius: 60px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: 0.3s;
+}
+
+.tiktok-account-link:hover {
+    background: var(--purple-primary);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.tiktok-account-link .link-arrow {
+    font-size: 0.7rem;
+    opacity: 0.6;
+}
+
+.tiktok-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.tiktok-card {
+    background: var(--white);
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid var(--gray);
+    transition: 0.4s;
+    display: flex;
+    flex-direction: column;
+}
+
+.tiktok-card:not(.tiktok-active):hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--purple-primary);
+}
+
+.tiktok-embed-slot {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    background: linear-gradient(160deg, var(--purple-dark), var(--purple-deep));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 1.5rem;
+    text-align: center;
+    overflow: hidden;
+}
+
+.tiktok-embed-slot:has(blockquote) {
+    background: #000;
+    padding: 0;
+}
+
+.tiktok-embed-slot blockquote {
+    margin: 0 !important;
+}
+
+.tiktok-placeholder-icon {
+    font-size: 2.2rem;
+    color: rgba(255, 255, 255, 0.25);
+}
+
+.tiktok-embed-slot span {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.tiktok-embed-slot small {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.7rem;
+}
+
+.tiktok-card-caption {
+    padding: 1rem 1.2rem;
+    border-top: 1px solid var(--gray);
+}
+
+.tiktok-card-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+}
+
+.tiktok-card.tiktok-active .tiktok-card-caption {
+    display: none;
+}
+
+@media screen and (max-width: 540px) {
+    .content-creation {
+        padding: 4rem 0;
+    }
+    .cm-badge {
+        font-size: 0.78rem;
+        padding: 0.5rem 1.1rem;
+    }
+}

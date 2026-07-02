@@ -382,4 +382,40 @@ if (document.readyState === 'loading') {
     initPhotoGallery();
 }
 
+// ===== TIKTOK EMBEDS =====
+// Pour activer une vidéo : remplace data-video-id="PLACEHOLDER_ID_x" par le vrai ID
+// numérique de la vidéo TikTok (visible dans son URL), dans index.html.
+const initTiktokEmbeds = () => {
+    const cards = document.querySelectorAll('.tiktok-card');
+    cards.forEach(card => {
+        const videoId = card.dataset.videoId;
+        const isPlaceholder = !videoId || videoId.startsWith('PLACEHOLDER');
+        if (isPlaceholder) return;
+
+        const slot = card.querySelector('.tiktok-embed-slot');
+        if (!slot) return;
+
+        slot.innerHTML = `
+            <blockquote class="tiktok-embed" cite="https://www.tiktok.com/video/${videoId}" data-video-id="${videoId}" style="max-width: 100%; min-width: 100%;">
+                <section></section>
+            </blockquote>
+        `;
+        card.classList.add('tiktok-active');
+
+        const caption = card.querySelector('.tiktok-card-label');
+        if (caption) caption.style.display = 'none';
+    });
+
+    // Demande au script TikTok de scanner et rendre les embeds nouvellement injectés
+    if (window.tiktokEmbed && typeof window.tiktokEmbed.lib?.render === 'function') {
+        window.tiktokEmbed.lib.render(document.querySelectorAll('.tiktok-embed'));
+    }
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTiktokEmbeds);
+} else {
+    initTiktokEmbeds();
+}
+
 setTimeout(() => curtain?.remove(), 1200);
