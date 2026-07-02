@@ -17,7 +17,7 @@ themeToggle.addEventListener('click', () => {
 menuToggle.addEventListener('click', () => {
     navList.classList.toggle('active');
     menuToggle.classList.toggle('open');
-    
+
     if (menuToggle.classList.contains('open')) {
         menuToggle.children[0].style.transform = 'rotate(45deg) translate(5px, 6px)';
         menuToggle.children[1].style.opacity = '0';
@@ -43,7 +43,7 @@ window.addEventListener('resize', () => {
 });
 
 new Typed('.typed-text', {
-    strings: ['Développeuse logiciel', 'Community Manager', 'Présentatrice tech', 'Créative numérique'],
+    strings: ['Développeuse Full Stack', 'Spécialiste Flutter & Django', 'Community Manager', 'Créative numérique'],
     typeSpeed: 60,
     backSpeed: 40,
     backDelay: 2000,
@@ -58,7 +58,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         if (target) {
             target.scrollIntoView({ behavior: 'smooth' });
         }
-        if (window.innerWidth <= 900) {
+        if (window.innerWidth <= 900 && navList.classList.contains('active')) {
             menuToggle.click();
         }
     });
@@ -71,7 +71,7 @@ window.addEventListener('scroll', () => {
         const sectionTop = section.offsetTop;
         const sectionHeight = section.offsetHeight;
         const sectionId = section.getAttribute('id');
-        
+
         if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
             navLinks.forEach(link => {
                 link.classList.remove('active');
@@ -89,14 +89,14 @@ let animated = false;
 
 window.addEventListener('scroll', () => {
     if (!statsSection || animated) return;
-    
+
     const rect = statsSection.getBoundingClientRect();
     if (rect.top < window.innerHeight - 100) {
         stats.forEach(stat => {
             const target = parseInt(stat.dataset.count);
             let current = 0;
-            const increment = Math.ceil(target / 40);
-            
+            const increment = Math.max(1, Math.ceil(target / 40));
+
             const update = () => {
                 current += increment;
                 if (current < target) {
@@ -118,7 +118,7 @@ let barsFilled = false;
 
 window.addEventListener('scroll', () => {
     if (!aboutSection || barsFilled) return;
-    
+
     const rect = aboutSection.getBoundingClientRect();
     if (rect.top < window.innerHeight - 50) {
         metricFills.forEach(fill => {
@@ -130,10 +130,52 @@ window.addEventListener('scroll', () => {
     }
 });
 
-document.getElementById('contactForm')?.addEventListener('submit', function(e) {
+// ===== TOAST NOTIFICATION =====
+function showToast(message, isError = false) {
+    let toast = document.querySelector('.form-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.className = 'form-toast';
+        toast.innerHTML = `<i class="fas fa-check-circle"></i><span></span>`;
+        document.body.appendChild(toast);
+    }
+    toast.classList.toggle('error', isError);
+    toast.querySelector('i').className = isError ? 'fas fa-circle-exclamation' : 'fas fa-check-circle';
+    toast.querySelector('span').textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toast._hideTimeout);
+    toast._hideTimeout = setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+// ===== CONTACT FORM (envoi reel via formsubmit.co) =====
+const contactForm = document.getElementById('contactForm');
+contactForm?.addEventListener('submit', async function(e) {
     e.preventDefault();
-    alert('Message envoyé ! ✨');
-    this.reset();
+    const submitBtn = this.querySelector('.btn-submit');
+    const originalHTML = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = 'Envoi en cours...';
+
+    try {
+        const formData = new FormData(this);
+        const response = await fetch(this.action, {
+            method: 'POST',
+            body: formData,
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (response.ok) {
+            showToast('Message envoyé avec succès !');
+            this.reset();
+        } else {
+            showToast('Une erreur est survenue. Réessayez ou écrivez directement par email.', true);
+        }
+    } catch (err) {
+        showToast('Connexion impossible. Écrivez directement à winnershine01@gmail.com', true);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHTML;
+    }
 });
 
 
@@ -145,21 +187,20 @@ const initPhotoGallery = () => {
     const progressFill = document.getElementById('galleryProgress');
     const currentSpan = document.getElementById('currentSlide');
     const totalSpan = document.getElementById('totalSlides');
-    
+
     if (!track || !prevBtn || !nextBtn) return;
-    
+
     const items = Array.from(track.children);
     let currentIndex = 0;
     let itemWidth = 0;
     let itemsPerView = 3;
-    
-    // Set total slides
+
     if (totalSpan) totalSpan.textContent = items.length;
-    
+
     const updateDimensions = () => {
         const containerWidth = track.parentElement.offsetWidth;
-        const gap = 32; // 2rem = 32px
-        
+        const gap = 32;
+
         if (window.innerWidth <= 768) {
             itemsPerView = 1;
             itemWidth = containerWidth - 80;
@@ -167,60 +208,53 @@ const initPhotoGallery = () => {
             itemsPerView = 2;
             itemWidth = (containerWidth - 80 - gap) / 2;
         } else {
-            itemsPerView = 3;
-            itemWidth = (containerWidth - 80 - (gap * 2)) / 3;
+            itemsPerView = Math.min(3, items.length);
+            itemWidth = (containerWidth - 80 - (gap * (itemsPerView - 1))) / itemsPerView;
         }
-        
-        // Set width for each item
+
         items.forEach(item => {
             item.style.flex = `0 0 ${itemWidth}px`;
         });
-        
-        // Reset position
+
         currentIndex = Math.min(currentIndex, Math.max(0, items.length - itemsPerView));
         updateCarousel();
     };
-    
+
     const updateCarousel = () => {
         const maxIndex = Math.max(0, items.length - itemsPerView);
         currentIndex = Math.min(Math.max(0, currentIndex), maxIndex);
-        
+
         const translateX = -(currentIndex * (itemWidth + 32));
         track.style.transform = `translateX(${translateX}px)`;
-        
-        // Update buttons
+
         prevBtn.disabled = currentIndex === 0;
         nextBtn.disabled = currentIndex === maxIndex;
-        
-        // Update progress bar
+
         if (progressFill) {
             const progress = ((currentIndex + 1) / (maxIndex + 1)) * 100;
             progressFill.style.width = `${progress}%`;
         }
-        
-        // Update counter
+
         if (currentSpan) {
             currentSpan.textContent = currentIndex + 1;
         }
     };
-    
-    // Event listeners
+
     prevBtn.addEventListener('click', () => {
         currentIndex--;
         updateCarousel();
     });
-    
+
     nextBtn.addEventListener('click', () => {
         currentIndex++;
         updateCarousel();
     });
-    
-    // Touch/Swipe support
+
     let isDragging = false;
     let startX = 0;
     let currentTranslate = 0;
     let startTranslate = 0;
-    
+
     track.addEventListener('mousedown', (e) => {
         isDragging = true;
         startX = e.pageX;
@@ -229,85 +263,84 @@ const initPhotoGallery = () => {
         track.style.cursor = 'grabbing';
         e.preventDefault();
     });
-    
+
     window.addEventListener('mousemove', (e) => {
         if (!isDragging) return;
         e.preventDefault();
-        
+
         const deltaX = e.pageX - startX;
         currentTranslate = startTranslate - deltaX;
-        
+
         const maxTranslate = Math.max(0, (items.length - itemsPerView) * (itemWidth + 32));
         currentTranslate = Math.min(Math.max(0, currentTranslate), maxTranslate);
-        
+
         track.style.transform = `translateX(-${currentTranslate}px)`;
     });
-    
+
     window.addEventListener('mouseup', () => {
         if (!isDragging) return;
-        
+
         isDragging = false;
         track.style.transition = 'transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
         track.style.cursor = 'grab';
-        
+
         const newIndex = Math.round(currentTranslate / (itemWidth + 32));
         currentIndex = Math.min(Math.max(0, newIndex), items.length - itemsPerView);
         updateCarousel();
     });
-    
-    // Touch events
+
     track.addEventListener('touchstart', (e) => {
         isDragging = true;
         startX = e.touches[0].pageX;
         startTranslate = currentIndex * (itemWidth + 32);
         track.style.transition = 'none';
     });
-    
+
     window.addEventListener('touchmove', (e) => {
         if (!isDragging) return;
         e.preventDefault();
-        
+
         const deltaX = e.touches[0].pageX - startX;
         currentTranslate = startTranslate - deltaX;
-        
+
         const maxTranslate = Math.max(0, (items.length - itemsPerView) * (itemWidth + 32));
         currentTranslate = Math.min(Math.max(0, currentTranslate), maxTranslate);
-        
+
         track.style.transform = `translateX(-${currentTranslate}px)`;
     });
-    
+
     window.addEventListener('touchend', () => {
         if (!isDragging) return;
-        
+
         isDragging = false;
         track.style.transition = 'transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
-        
+
         const newIndex = Math.round(currentTranslate / (itemWidth + 32));
         currentIndex = Math.min(Math.max(0, newIndex), items.length - itemsPerView);
         updateCarousel();
     });
-    
-    // Keyboard navigation
+
     window.addEventListener('keydown', (e) => {
+        if (document.querySelector('.lightbox-modal.active')) return;
         if (e.key === 'ArrowLeft') {
             prevBtn.click();
         } else if (e.key === 'ArrowRight') {
             nextBtn.click();
         }
     });
-    
+
     // Lightbox functionality
     const zoomButtons = document.querySelectorAll('.certificate-zoom');
     const lightbox = document.createElement('div');
     lightbox.className = 'lightbox-modal';
     lightbox.innerHTML = `
         <div class="lightbox-content">
-            <button class="lightbox-close">&times;</button>
+            <button class="lightbox-close" aria-label="Fermer">&times;</button>
             <img src="" alt="">
         </div>
     `;
     document.body.appendChild(lightbox);
-    
+
     zoomButtons.forEach((btn, index) => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
@@ -319,26 +352,23 @@ const initPhotoGallery = () => {
             document.body.style.overflow = 'hidden';
         });
     });
-    
+
     lightbox.addEventListener('click', (e) => {
         if (e.target.classList.contains('lightbox-modal') || e.target.classList.contains('lightbox-close')) {
             lightbox.classList.remove('active');
             document.body.style.overflow = '';
         }
     });
-    
-    // Escape key
+
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && lightbox.classList.contains('active')) {
             lightbox.classList.remove('active');
             document.body.style.overflow = '';
         }
     });
-    
-    // Initialize
+
     updateDimensions();
-    
-    // Debounced resize
+
     let resizeTimeout;
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimeout);
@@ -346,7 +376,6 @@ const initPhotoGallery = () => {
     });
 };
 
-// Initialize when DOM is ready
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initPhotoGallery);
 } else {
